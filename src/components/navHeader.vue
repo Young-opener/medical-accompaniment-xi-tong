@@ -45,7 +45,14 @@ const store = useStore();
 const router = useRouter();
 const route = useRoute();
 const selectMenu = computed(() => store.state.menu.selectMenu);
-// 关闭tab
+/**
+ * Tab关闭逻辑
+ * 关闭标签页时的跳转策略：
+ * 1. 关闭非当前标签 → 仅删除，不跳转
+ * 2. 关闭当前标签 → 删除后跳转到相邻标签
+ * 3. 关闭最后一个标签 → 跳转到首页
+ * 4. 保证用户始终有页面可访问，避免空白页
+ */
 const closeTab = (item, index) => {
   store.commit("closeMenu", item);
   // 删除非当前页标签的跳转逻辑

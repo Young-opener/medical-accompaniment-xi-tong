@@ -92,10 +92,20 @@ const store = useStore();
 
 const routerList = computed(() => store.state.menu.routerList)
 
+/**
+ * 登录后动态路由加载流程
+ * 登录成功后的完整流程：
+ * 1. 保存token和用户信息到localStorage
+ * 2. 获取用户菜单权限数据
+ * 3. 动态生成路由配置（dynamicMenu）
+ * 4. 将路由添加到路由表（router.addRoute）
+ * 5. 跳转到首页
+ * 实现基于权限的动态路由系统
+ */
 const submitForm = (formEl) => {
   formEl.validate((valid, fields) => {
     if (valid) {
-      // 当前是登录页面
+      //当前是登录页面
       if (!formType.value) {
         login(loginForm).then(({ data }) => {
           console.log(data)
@@ -103,11 +113,13 @@ const submitForm = (formEl) => {
             // 将token放入缓存
             localStorage.setItem('token', data.data.token)
             localStorage.setItem('userInfo', JSON.stringify(data.data.userInfo))
+            //获取用户菜单权限并动态加载路由
             menuPermissions().then(({ data: permission }) => {
               // console.log(permission.data, 'permission')
               store.commit('dynamicMenu', permission.data)
               console.log(toRaw(routerList.value), 'routerList')
               console.log(router)
+              //动态添加路由到路由表
               toRaw(routerList.value).forEach(item => {
                 router.addRoute("main", item)
               })
@@ -116,7 +128,7 @@ const submitForm = (formEl) => {
             })
           }
         })
-      } else { // 如果是注册页面
+      } else { //如果是注册页面
         authentication(loginForm).then(() => {
           ElMessage.success('注册成功！请登录')
           formType.value = 0
@@ -127,22 +139,31 @@ const submitForm = (formEl) => {
     }
   })
 }
-// 切换表单(0为登录，1为注册)
+//切换表单(0为登录，1为注册)
 const formType = ref(0)
 const handleChange = () => {
   formType.value = formType.value ? 0 : 1
 }
 
-// 发送短信
+/**
+ * 验证码倒计时功能
+ * 功能特点：
+ * 1. 使用flag防止重复点击
+ * 2. 手机号格式验证（正则表达式）
+ * 3. 60秒倒计时，防止频繁请求
+ * 4. 倒计时结束后自动恢复按钮状态
+ * 5. 提升用户体验和安全性
+ */
+//发送短信
 let flag = false
 const countdown = reactive({
   validText: '获取验证码',
   time: 60
 })
 const countdownChange = () => {
-  // 已经发送的不处理
+  //已经发送的不处理（防抖）
   if (flag) return
-  // 手机号正则
+  //手机号正则表达式验证
   const phoneReg = /^1(3[0-9]|4[01456879]|5[0-35-9]|6[2567]|7[0-8]|8[0-9]|9[0-35-9])\d{8}$/
   // 判断手机号是否正确
   if (!loginForm.userName || !phoneReg.test(loginForm.userName)) {
@@ -151,7 +172,7 @@ const countdownChange = () => {
       type: 'warning',
     })
   }
-  // 倒计时
+  //60秒倒计时逻辑
   const time = setInterval(() => {
     if (countdown.time <= 0) {
       countdown.validText = '获取验证码'

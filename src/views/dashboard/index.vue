@@ -73,6 +73,7 @@ const getData = async () => {
     initEchart();
   }
 };
+
 const initEchart = () => {
   let options = {
     grid: {
@@ -88,7 +89,6 @@ const initEchart = () => {
       axisPointer: {
         type: "line",
       },
-
       formatter: (a) => {
         return (
           a[0].seriesName +
@@ -133,6 +133,12 @@ const initEchart = () => {
   };
   var myChart = echarts.init(echart.value);
   myChart.setOption(options);
+  /**
+   * ResizeObserver实现图表自适应
+   * 使用ResizeObserver API监听DOM元素尺寸变化
+   * 当窗口大小改变或容器尺寸变化时，自动调用echarts.resize()
+   * 比window.resize事件更精确，只监听特定元素
+   */
   let observer = new ResizeObserver((entries) => {
     myChart.resize();
   });

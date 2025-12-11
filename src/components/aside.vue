@@ -10,18 +10,16 @@
     @open="handleOpen"
     @close="handleClose"
   >
-    <p class="logo-lg">{{ isCollapse ? "DIDI" : "DIDI陪诊" }}</p>
+    <p class="logo-lg">{{ isCollapse ? "医疗" : "医疗陪诊" }}</p>
     <tree-menu :index="1" :menuData="menuData" />
   </el-menu>
 </template>
 <script setup>
 import { reactive, computed } from "vue";
-// import { useRouter } from 'vue-router'
+
 import TreeMenu from "./treeMenu.vue";
 import { useStore } from "vuex";
 
-// const router = useRouter()
-// const menuData = reactive(router.options.routes[0].children)
 const menuData = computed(() => store.state.menu.routerList);
 console.log(menuData, 'menuData')
 const store = useStore();
